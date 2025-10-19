@@ -1,6 +1,9 @@
 /* You can add global styles to this file, and also import other style files */
 @import 'ngx-toastr/toastr';
+/* src/styles.css */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap');
 
+/* ... các style khác của bạn ... */
 html,
 body {
     height: 100%;

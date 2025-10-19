@@ -99,4 +99,28 @@ export class AuthService {
     console.log('AuthService.getCurrentUser() called, returning:', user);
     return user;
   }
+  public isAdmin(): boolean {
+    // Lấy thông tin người dùng hiện tại từ BehaviorSubject của service
+    const currentUser = this.currentUserSubject.getValue(); 
+
+    if (!currentUser) {
+        return false;
+    }
+
+    // --- Bắt đầu logic cũ của bạn ---
+    // Kiểm tra nếu user có roles array và chứa ROLE_ADMIN
+    if (currentUser.roles && Array.isArray(currentUser.roles)) {
+        return currentUser.roles.some((role: any) => 
+            role.name === 'ROLE_ADMIN' || role === 'ROLE_ADMIN'
+        );
+    }
+
+    // Kiểm tra nếu user có role trực tiếp
+    if (currentUser.role === 'ROLE_ADMIN') {
+        return true;
+    }
+    // --- Kết thúc logic cũ của bạn ---
+
+    return false;
+}
 }

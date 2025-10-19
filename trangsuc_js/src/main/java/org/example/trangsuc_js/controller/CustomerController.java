@@ -42,9 +42,10 @@ public class CustomerController {
         ));
     }
     
-    @PutMapping("/password")
+    @PutMapping({"/password", "/change-password"})
     public ResponseEntity<ApiResponse<String>> changePassword(
             @Valid @RequestBody ChangePasswordDto dto) {
+                System.out.println("Change password request: " + dto);  
         customerService.changePassword(dto);
         return ResponseEntity.ok(new ApiResponse<>(
             true,

@@ -1,4 +1,4 @@
-<app-header [showBackButton]="true" [backButtonText]="'Quay lại'" [cartItemCount]="cartItemCount"></app-header>
+<app-header [cartItemCount]="cartItemCount"></app-header>
 
 <!-- Breadcrumb -->
 <app-breadcrumb [items]="breadcrumbItems"></app-breadcrumb>
@@ -44,10 +44,12 @@
         <div class="product-info">
             <div class="product-header">
                 <h1 class="product-title">{{ product?.name || 'Product Name' }}</h1>
-                <button mat-icon-button class="favorite-btn" [class.favorited]="product.isFavorite"
-                    (click)="toggleFavorite()">
-                    <mat-icon>{{ product.isFavorite ? 'favorite' : 'favorite_border' }}</mat-icon>
-                </button>
+                <button mat-icon-button class="favorite-btn" 
+        [class.is-favorited]="isInWishlist" 
+        (click)="toggleWishlist()"
+        matTooltip="Thêm vào danh sách yêu thích">
+    <mat-icon>{{ isInWishlist ? 'favorite' : 'favorite_border' }}</mat-icon>
+</button>
             </div>
 
             <div class="product-rating">
@@ -74,30 +76,32 @@
 
             <!-- Product Options -->
             <div class="product-options">
-                <div class="option-group" *ngIf="getAvailableSizes().length > 0">
-                    <label class="option-label">Kích thước:</label>
-                    <div class="option-buttons">
-                        <button mat-button *ngFor="let size of getAvailableSizes()" 
-                            [class.selected]="selectedSize === size"
-                            [disabled]="getStockForSize(size) === 0"
-                            (click)="selectedSize = size">
-                            {{ size }}
-                            <span class="stock-indicator" *ngIf="getStockForSize(size) <= 5 && getStockForSize(size) > 0">
-                                ({{ getStockForSize(size) }})
-                            </span>
-                        </button>
-                    </div>
-                </div>
+                <div class="option-group" *ngIf="requiresSize">
+  <label class="option-label">Kích thước:</label>
+  <div class="option-buttons">
+    <button mat-button *ngFor="let size of getAvailableSizes()"
+            [class.selected]="selectedSize === size"
+            [disabled]="getStockForSize(size) === 0"
+            (click)="onSelectSize(size)">
+      {{ size }}
+      <span class="stock-indicator" *ngIf="getStockForSize(size) <= 5 && getStockForSize(size) > 0">
+        ({{ getStockForSize(size) }})
+      </span>
+    </button>
+  </div>
+</div>
 
-                <div class="option-group" *ngIf="product.color">
-                    <label class="option-label">Màu sắc:</label>
-                    <div class="option-buttons">
-                        <button mat-button [class.selected]="selectedColor === product.color"
-                            (click)="selectedColor = product.color">
-                            {{ product.color }}
-                        </button>
-                    </div>
-                </div>
+                <div class="option-group" *ngIf="requiresColor">
+  <label class="option-label">Màu sắc:</label>
+  <div class="option-buttons">
+    <button mat-button *ngFor="let c of getAvailableColors()"
+            [class.selected]="selectedColor === c"
+            (click)="onSelectColor(c)">
+      {{ c }}
+    </button>
+  </div>
+</div>
+
             </div>
 
             <!-- Quantity Selector -->
@@ -118,12 +122,12 @@
             <!-- Action Buttons -->
             <div class="action-buttons">
                 <button mat-raised-button color="primary" class="add-to-cart-btn" (click)="addToCart()"
-                    [disabled]="!isInStock()">
+                    [disabled]="!canAdd()">
                     <mat-icon>shopping_cart</mat-icon>
                     Thêm vào giỏ
                 </button>
                 <button mat-raised-button color="accent" class="buy-now-btn" (click)="buyNow()"
-                    [disabled]="!isInStock()">
+                    [disabled]="!canAdd()">
                     <mat-icon>flash_on</mat-icon>
                     Mua ngay
                 </button>

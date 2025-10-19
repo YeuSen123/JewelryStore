@@ -1,4 +1,4 @@
-import { Component, Input, HostListener } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -9,8 +9,19 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
 import { AuthService } from '../../auth.service';
 
+// === THÊM MODULES MỚI CHO TÌM KIẾM NÂNG CAO ===
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { FormControl } from '@angular/forms';
+import { Observable } from 'rxjs';
+import { map, startWith } from 'rxjs/operators';
+// =================================================
+
 @Component({
     selector: 'app-header',
+    standalone: true,
     imports: [
         CommonModule,
         MatToolbarModule,
@@ -18,17 +29,26 @@ import { AuthService } from '../../auth.service';
         MatIconModule,
         MatBadgeModule,
         MatMenuModule,
-        MatDividerModule
+        MatDividerModule,
+        // === THÊM MODULES VÀO IMPORTS ===
+        FormsModule,
+        ReactiveFormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatAutocompleteModule
     ],
     templateUrl: './header.html',
     styleUrl: './header.css'
 })
 export class Header {
-    @Input() showBackButton: boolean = false;
-    @Input() backButtonText: string = 'Quay lại';
     @Input() cartItemCount: number = 0;
-
     currentUser: any = null;
+
+    // === LOGIC MỚI CHO GỢI Ý TÌM KIẾM ===
+    searchControl = new FormControl('');
+    searchSuggestions: string[] = ['Nhẫn kim cương', 'Dây chuyền vàng', 'Bông tai bạc', 'Vòng tay charm', 'Lắc chân'];
+    filteredSuggestions!: Observable<string[]>;
+    // =====================================
 
     constructor(
         public router: Router,
@@ -39,71 +59,44 @@ export class Header {
         });
     }
 
-    goBack() {
-        this.router.navigate(['/']);
+    ngOnInit() {
+        // Khởi tạo logic lọc gợi ý
+        this.filteredSuggestions = this.searchControl.valueChanges.pipe(
+            startWith(''),
+            map(value => this._filter(value || '')),
+        );
     }
 
-    navigateToHome() {
-        this.router.navigate(['/']);
+    private _filter(value: string): string[] {
+        const filterValue = value.toLowerCase();
+        return this.searchSuggestions.filter(option => option.toLowerCase().includes(filterValue));
     }
 
-    navigateToLogin() {
-        this.router.navigate(['/login']);
+    performSearch() {
+        const keyword = this.searchControl.value;
+        if (keyword && keyword.trim()) {
+            this.router.navigate(['/search'], { queryParams: { q: keyword.trim() } });
+            this.searchControl.setValue(''); // Xóa nội dung ô tìm kiếm sau khi tìm
+        }
     }
 
-    navigateToCart() {
-        console.log('Header: navigateToCart called');
-        this.router.navigate(['/cart']);
-    }
-
-    logout() {
-        this.authService.logout();
-        this.router.navigate(['/login']);
-    }
-
-    navigateToProfile() {
-        this.router.navigate(['/profile']);
-    }
-
-    navigateToOrderHistory() {
-        this.router.navigate(['/order-history']);
-    }
-
-    navigateToWishlist() {
-        this.router.navigate(['/wishlist']);
-    }
-
-    navigateToAdmin() {
-        this.router.navigate(['/admin']);
-    }
-
+    // (Các hàm còn lại giữ nguyên)
+    navigateToHome() { this.router.navigate(['/']); }
+    navigateToLogin() { this.router.navigate(['/login']); }
+    navigateToRegister() { this.router.navigate(['/register']); } // Thêm hàm đăng ký
+    navigateToCart() { this.router.navigate(['/cart']); }
+    logout() { this.authService.logout(); this.router.navigate(['/login']); }
+    navigateToProfile() { this.router.navigate(['/profile']); }
+    navigateToOrderHistory() { this.router.navigate(['/order-history']); }
+    navigateToWishlist() { this.router.navigate(['/wishlist']); }
+    navigateToAdmin() { this.router.navigate(['/admin']); }
     getInitials(): string {
         if (this.currentUser && this.currentUser.fullName) {
-            return this.currentUser.fullName
-                .split(' ')
-                .map((name: string) => name.charAt(0))
-                .join('')
-                .toUpperCase()
-                .substring(0, 2);
+            return this.currentUser.fullName.split(' ').map((n: string) => n[0]).join('').toUpperCase().substring(0, 2);
         }
         return 'U';
     }
-
     isAdmin(): boolean {
-        if (!this.currentUser) return false;
-        
-        // Kiểm tra nếu user có roles array và chứa ROLE_ADMIN
-        if (this.currentUser.roles && Array.isArray(this.currentUser.roles)) {
-            return this.currentUser.roles.some((role: any) => 
-                role.name === 'ROLE_ADMIN' || role === 'ROLE_ADMIN'
-            );
-        }
-        
-        // Kiểm tra nếu user có role trực tiếp
-        if (this.currentUser.role === 'ROLE_ADMIN') {
-            return true;
-        }
-        
-        return false;
+        return this.authService.isAdmin(); // Dùng hàm có sẵn từ service cho gọn
     }
 }

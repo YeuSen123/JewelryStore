@@ -1,48 +1,62 @@
-<!-- Header Navigation -->
-<mat-toolbar class="main-header">
+<header class="main-header">
     <div class="header-content">
-        <!-- Left Navigation -->
-        <div class="nav-left">
-            <button mat-button class="nav-link" *ngIf="showBackButton" (click)="goBack()">
-                <mat-icon>arrow_back</mat-icon>
-                {{ backButtonText }}
-            </button>
-            <button mat-button class="nav-link" *ngIf="!showBackButton" (click)="navigateToHome()">
-                SHOP
-            </button>
-            <button mat-button class="nav-link" *ngIf="!showBackButton" (click)="navigateToHome()">
-                NEW IN
-            </button>
+        <div class="header-left">
+            <h1 class="brand-logo gradient-text" (click)="navigateToHome()">MOON</h1>
         </div>
 
-        <!-- Center Logo -->
-        <div class="logo-section">
-            <h1 class="brand-logo gradient-text" (click)="navigateToHome()">TRANG SỨC JS</h1>
+        <div class="header-center">
+            <div class="search-container">
+                <input type="text" 
+                       class="search-input"
+                       placeholder="Tìm kiếm nhẫn, dây chuyền..."
+                       [formControl]="searchControl"
+                       [matAutocomplete]="auto"
+                       (keyup.enter)="performSearch()">
+                
+                <button mat-icon-button class="search-button" (click)="performSearch()">
+                    <mat-icon>search</mat-icon>
+                </button>
+
+                <mat-autocomplete #auto="matAutocomplete">
+                    <mat-option *ngFor="let option of filteredSuggestions | async" [value]="option">
+                      {{option}}
+                    </mat-option>
+                </mat-autocomplete>
+            </div>
+            <div class="quick-links">
+                <a *ngFor="let link of searchSuggestions.slice(0, 4)" (click)="searchControl.setValue(link); performSearch()">{{link}}</a>
+            </div>
         </div>
 
-        <!-- Right Actions -->
-        <div class="nav-right">
-            <button mat-icon-button class="action-icon" (click)="navigateToWishlist()">
+        <div class="header-right">
+            <button mat-icon-button class="action-icon" (click)="navigateToWishlist()" matTooltip="Danh sách yêu thích">
                 <mat-icon>favorite_border</mat-icon>
             </button>
-            <button mat-icon-button class="action-icon" (click)="navigateToCart()" [matBadge]="cartItemCount"
-                matBadgeColor="accent" [matBadgeHidden]="cartItemCount === 0">
-                <mat-icon>shopping_bag</mat-icon>
-            </button>
-            <button mat-icon-button class="action-icon user-avatar" *ngIf="currentUser; else notLoggedIn"
-                [matMenuTriggerFor]="userMenu">
-                <div class="avatar-circle">
-                    {{ getInitials() }}
-                </div>
-            </button>
+            <div class="cart-wrapper">
+                <button mat-icon-button class="action-icon" (click)="navigateToCart()" matTooltip="Giỏ hàng">
+                    <mat-icon>shopping_cart_outline</mat-icon>
+                    <span *ngIf="cartItemCount > 0" class="cart-badge">{{cartItemCount}}</span>
+                </button>
+            </div>
+
+            <div *ngIf="currentUser; else notLoggedIn" class="user-section">
+    <button class="user-avatar-button" [matMenuTriggerFor]="userMenu">
+        <div class="avatar-circle">
+            {{ getInitials() }}
+        </div>
+    </button>
+</div>
             <ng-template #notLoggedIn>
-                <button mat-button (click)="navigateToLogin()">Đăng nhập</button>
+                <div class="auth-buttons">
+                    <a class="auth-link" (click)="navigateToRegister()">Đăng ký</a>
+                    <span class="separator"></span>
+                    <a class="auth-link" (click)="navigateToLogin()">Đăng nhập</a>
+                </div>
             </ng-template>
         </div>
     </div>
-</mat-toolbar>
+</header>
 
-<!-- User Dropdown Menu -->
 <mat-menu #userMenu="matMenu" class="user-dropdown-menu">
     <div class="user-menu-header">
         <div class="user-info">
@@ -55,37 +69,29 @@
             </div>
         </div>
     </div>
-
     <mat-divider></mat-divider>
-
     <button mat-menu-item (click)="navigateToProfile()" class="menu-item">
         <mat-icon>person</mat-icon>
         <span>Trang cá nhân</span>
     </button>
-
     <button mat-menu-item (click)="navigateToOrderHistory()" class="menu-item">
         <mat-icon>history</mat-icon>
         <span>Lịch sử đơn hàng</span>
     </button>
-
     <button mat-menu-item (click)="navigateToWishlist()" class="menu-item">
         <mat-icon>favorite</mat-icon>
         <span>Danh sách yêu thích</span>
     </button>
-
     <button mat-menu-item (click)="navigateToCart()" class="menu-item">
         <mat-icon>shopping_bag</mat-icon>
         <span>Giỏ hàng</span>
         <span class="menu-badge" *ngIf="cartItemCount > 0">{{ cartItemCount }}</span>
     </button>
-
     <button mat-menu-item (click)="navigateToAdmin()" class="menu-item" *ngIf="isAdmin()">
         <mat-icon>admin_panel_settings</mat-icon>
         <span>Quản trị</span>
     </button>
-
     <mat-divider></mat-divider>
-
     <button mat-menu-item (click)="logout()" class="menu-item logout-item">
         <mat-icon>logout</mat-icon>
         <span>Đăng xuất</span>

@@ -18,7 +18,9 @@ public class ProductMapper {
         dto.setStock(p.getStock());
         dto.setThumbnail(p.getThumbnail());
         dto.setCategoryName(p.getCategory() != null ? p.getCategory().getName() : null);
-        
+        dto.setSoldCount(p.getSoldCount());
+
+
         // Tính average rating và review count
         if (p.getReviews() != null && !p.getReviews().isEmpty()) {
             double avgRating = p.getReviews().stream()

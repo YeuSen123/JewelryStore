@@ -26,4 +26,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     // Methods for admin service
     Page<Order> findByStatus(Order.OrderStatus status, Pageable pageable);
     List<Order> findByStatus(Order.OrderStatus status);
+
+    long countByUserId(Long userId);
+
+    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.user.id = :userId")
+    java.math.BigDecimal sumTotalAmountByUserId(@Param("userId") Long userId);
 }

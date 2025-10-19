@@ -47,7 +47,8 @@ interface ProductForm {
     stock: number;
     minStock?: number;
     maxStock?: number;
-    
+    stockQuantity?: number;
+
     // Status Flags
     isActive: boolean;
     isFeatured: boolean;
@@ -57,6 +58,7 @@ interface ProductForm {
     // Analytics & Tracking
     viewCount?: number;
     soldCount?: number;
+    
     
     // SEO
     metaTitle?: string;

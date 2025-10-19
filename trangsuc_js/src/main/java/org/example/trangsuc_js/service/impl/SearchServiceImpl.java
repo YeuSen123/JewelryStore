@@ -310,6 +310,7 @@ public class SearchServiceImpl implements SearchService {
         dto.setColor(product.getColor());
         dto.setCreatedAt(product.getCreatedAt());
         dto.setUpdatedAt(product.getUpdatedAt());
+        dto.setSoldCount(product.getSoldCount());
         
         if (product.getCategory() != null) {
             dto.setCategoryName(product.getCategory().getName());

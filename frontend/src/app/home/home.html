@@ -1,23 +1,60 @@
 <app-header [cartItemCount]="cartItemCount"></app-header>
 
-<div class="banner-section">
-  <img src="assets/images/banner-1.jpg" alt="Banner Trang sức" class="banner-image">
-  <div class="banner-overlay">
-    <h1 class="banner-title">Khám Phá Vẻ Đẹp Tinh Tế</h1>
-    <p class="banner-subtitle">Bộ sưu tập trang sức cao cấp dành cho bạn</p>
-  </div>
-</div>
+<div class="banner-container">
+  <swiper-container
+    slides-per-view="1"
+    space-between="0"
 
+    pagination="true"
+    navigation="true"
+    autoplay-delay="3000"
+    autoplay-disable-on-interaction="false"
+    class="mySwiper"
+  >
+    <swiper-slide *ngFor="let image of bannerImages">
+      <div class="banner-slide">
+        <img [src]="image" alt="Banner Trang sức" />
+      </div>
+    </swiper-slide>
+  </swiper-container>
+</div>
+<div class="service-commitment-section">
+    <div class="service-item">
+        <div class="service-icon">
+            <img src="assets/icons/shipping-icon.svg" alt="Giao hàng nhanh">
+        </div>
+        <div class="service-text">
+            <h3>GIAO HÀNG SIÊU TỐC</h3>
+            <p>Miễn phí trong 24H</p>
+        </div>
+    </div>
+    <div class="service-item">
+        <div class="service-icon">
+            <img src="assets/icons/shopping247-icon.svg" alt="Hỗ trợ 24/7">
+        </div>
+        <div class="service-text">
+            <h3>HỖ TRỢ 24/7</h3>
+            <p>Luôn sẵn sàng tư vấn</p>
+        </div>
+    </div>
+    <div class="service-item">
+        <div class="service-icon">
+            <img src="assets/icons/thudoi-icon.svg" alt="Đổi trả dễ dàng">
+        </div>
+        <div class="service-text">
+            <h3>ĐỔI TRẢ DỄ DÀNG</h3>
+            <p>Trong vòng 7 ngày</p>
+        </div>
+    </div>
+</div>
 <div class="container">
   <div class="category-section">
-    <h2 class="section-title">Danh Mục Sản Phẩm</h2>
+    <h3 class="section-subtitle">DANH MỤC SẢN PHẨM</h3>
     <div class="category-grid" *ngIf="!isLoadingCategories">
-      <div class="category-item" *ngFor="let category of categories" (click)="selectCategory(category.id)">
-        <div class="category-icon-wrapper">
-          <img [src]="category.icon || 'https://via.placeholder.com/80'" [alt]="category.name" class="category-icon">
+        <div class="category-item" *ngFor="let category of categories" (click)="selectCategory(category.id)">
+            <img [src]="category.icon || 'https://via.placeholder.com/150'" [alt]="category.name" class="category-image">
+            <span class="category-name">{{ category.name }}</span>
         </div>
-        <span class="category-name">{{ category.name }}</span>
-      </div>
     </div>
     <div *ngIf="isLoadingCategories" class="loading-container">
       <mat-spinner diameter="30"></mat-spinner>
@@ -30,16 +67,20 @@
     </div>
 
     <div class="filter-bar">
-      <span class="sort-label">Sắp xếp theo:</span>
-      <div class="sort-options">
+    <div class="filter-group">
+        <span class="sort-label">Sắp xếp theo:</span>
         <button class="sort-btn" [class.active]="sortBy === 'featured'" (click)="sortBy = 'featured'; loadProducts()">Phổ biến</button>
         <button class="sort-btn" [class.active]="sortBy === 'newest'" (click)="sortBy = 'newest'; loadProducts()">Mới nhất</button>
-        <mat-select class="sort-select" [(value)]="sortBy" (selectionChange)="loadProducts()">
-          <mat-option value="price-low">Giá: Thấp đến Cao</mat-option>
-          <mat-option value="price-high">Giá: Cao đến Thấp</mat-option>
+        
+        <mat-select class="sort-select" 
+                    [(value)]="sortBy" 
+                    (selectionChange)="loadProducts()" 
+                    panelClass="custom-sort-panel">
+            <mat-option value="price-low">Giá: Thấp đến Cao</mat-option>
+            <mat-option value="price-high">Giá: Cao đến Thấp</mat-option>
         </mat-select>
-      </div>
     </div>
+</div>
 
     <div *ngIf="isLoading" class="loading-container">
       <mat-spinner diameter="50"></mat-spinner>

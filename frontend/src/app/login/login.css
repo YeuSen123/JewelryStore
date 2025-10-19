@@ -7,26 +7,33 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background-image: url('../../assets/images/login-bg.jpg'); /* Điều hướng đến file ảnh của bạn */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 /* Page Header */
 .page-header {
-  text-align: center;
-  margin-bottom: 3rem;
+    text-align: center;
+    margin-bottom: 3rem;
+    color: white;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.6); /* Tăng độ đậm của bóng */
 }
 
 .page-title {
-  font-size: 2.5rem;
-  font-weight: 300;
-  margin: 0 0 1rem 0;
-  letter-spacing: 1px;
+    font-size: 2.8rem; /* Tăng kích thước một chút */
+    font-weight: 700; /* SỬA LẠI: Tăng độ đậm (700 là bold) */
+    margin: 0 0 1rem 0;
+    letter-spacing: 2px; /* Tăng khoảng cách ký tự */
+    text-transform: uppercase; /* SỬA LẠI: Viết hoa toàn bộ */
 }
 
 .page-subtitle {
-  font-size: 1.1rem;
-  color: #666;
-  margin: 0;
-  font-weight: 300;
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.95);
+    margin: 0;
+    font-weight: 400; /* SỬA LẠI: Tăng nhẹ độ đậm cho dễ đọc */
 }
 
 /* Login Form Container */
@@ -54,19 +61,21 @@
 }
 
 .brand-logo h2 {
-  font-size: 1.8rem;
-  font-weight: 200;
-  margin: 0 0 0.5rem 0;
-  letter-spacing: 2px;
+    font-family: 'Playfair Display', serif; /* Áp dụng font mới */
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #333;
 }
 
 .login-subtitle {
-  color: #666;
-  font-size: 1rem;
-  margin: 0;
-  font-weight: 300;
+    color: #666;
+    font-size: 1rem;
+    margin: 0;
+    font-weight: 300;
 }
-
 /* Login Form */
 .login-form {
   display: flex;

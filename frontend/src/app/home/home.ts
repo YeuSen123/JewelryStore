@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -21,6 +21,7 @@ import { SearchService, ProductSearchDto } from '../services/search.service';
 import { CartService } from '../services/cart.service';
 import { Subject, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
 
+
 // Sử dụng Category interface từ service
 
 // Sử dụng Product interface từ service
@@ -32,6 +33,7 @@ interface ViewOption {
 
 @Component({
   selector: 'app-home',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   imports: [
     CommonModule,
     FormsModule,
@@ -50,7 +52,9 @@ interface ViewOption {
   ],
   templateUrl: './home.html',
   styleUrl: './home.css'
+  
 })
+
 export class Home implements OnInit, OnDestroy {
   currentUser: any = null;
   cartItemCount = 0;
@@ -61,6 +65,12 @@ export class Home implements OnInit, OnDestroy {
   isLoading: boolean = true;
   error: string | null = null;
   showBackToTopButton: boolean = false; // Biến mới
+
+  bannerImages = [
+    'assets/images/banner123.jpg',
+    'assets/images/banner456.jpg',
+    'assets/images/banner567.jpg',
+  ];
 
   categories: Category[] = [];
   isLoadingCategories: boolean = true;
@@ -267,21 +277,20 @@ export class Home implements OnInit, OnDestroy {
     this.categoryService.getAllCategories().subscribe({
       next: (response) => {
         if (response.success) {
-          // Thêm "Tất cả" và icon cho nó
+          // (Phần này đã đúng, giữ nguyên)
           const allCategory: Category = { 
             id: 0, 
             name: 'Tất cả', 
             slug: 'all', 
             isActive: true, 
-            icon: 'assets/images/jewelry.png' // <-- Icon cho mục "Tất cả"
+            icon: 'assets/images/trang_suc_may_man.jpg' // Đổi tên file này cho nhất quán
           };
 
-          // Dùng .map() để thêm icon cho các category từ API
           const categoriesFromApi = response.data
             .filter(cat => cat.isActive)
             .map(cat => ({
               ...cat,
-              icon: `assets/icons/${cat.slug}.svg` // <-- Tự động tạo đường dẫn icon
+              icon: `assets/images/${cat.slug}.png`
             }));
           
           this.categories = [allCategory, ...categoriesFromApi];
@@ -290,18 +299,21 @@ export class Home implements OnInit, OnDestroy {
       },
       error: (error) => {
         console.error('Error loading categories:', error);
-        // Cập nhật dữ liệu fallback để bao gồm cả icon
+        
+        // ===== SỬA LẠI KHỐI NÀY CHO ĐỒNG BỘ =====
         this.categories = [
-          { id: 0, name: 'Tất cả', slug: 'all', isActive: true, icon: 'assets/images/jewelry.png' },
-          { id: 1, name: 'Nhẫn', slug: 'rings', isActive: true, icon: 'assets/images/icon-nhan.png' },
-          { id: 2, name: 'Bông tai', slug: 'earrings', isActive: true, icon: 'assets/images/icon-khuyentai.png' },
-          { id: 3, name: 'Vòng tay', slug: 'bracelets', isActive: true, icon: 'assets/images/icon-vongtay.png' },
-          { id: 4, name: 'Dây chuyền', slug: 'necklaces', isActive: true, icon: 'assets/images/icon-daychuyen.png' }
+          { id: 0, name: 'Tất cả', slug: 'all', isActive: true, icon: 'assets/images/trang_suc_may_man.jpg' },
+          { id: 1, name: 'Nhẫn', slug: 'rings', isActive: true, icon: 'assets/images/rings.png' },
+          { id: 2, name: 'Bông tai', slug: 'earrings', isActive: true, icon: 'assets/images/earrings.png' },
+          { id: 3, name: 'Vòng tay', slug: 'bracelets', isActive: true, icon: 'assets/images/bracelets.png' },
+          { id: 4, name: 'Dây chuyền', slug: 'necklaces', isActive: true, icon: 'assets/images/necklaces.png' }
         ];
+        // ===========================================
+
         this.isLoadingCategories = false;
       }
     });
-  }
+}
 
   selectCategory(categoryId: string | number) {
     this.selectedCategory = categoryId.toString();

@@ -13,6 +13,7 @@ import { AuthService } from '../auth.service';
 import { Header } from '../shared/header/header';
 import { Footer } from '../shared/footer/footer';
 import { BreadcrumbComponent, BreadcrumbItem } from '../shared/breadcrumb/breadcrumb';
+import { WishlistService } from '../services/wishlist.service'; // <-- Thêm import
 
 interface WishlistItem {
     id: string;
@@ -64,82 +65,54 @@ export class Wishlist implements OnInit {
 
     constructor(
         public router: Router,
-        private authService: AuthService
+        private authService: AuthService,
+        private wishlistService: WishlistService // <-- Inject service vào đây
     ) { }
 
     ngOnInit() {
         this.authService.currentUser$.subscribe(user => {
             this.currentUser = user;
+            if (user) {
+                this.loadWishlist(); // Chỉ tải wishlist khi đã đăng nhập
+            }
         });
-
-        this.loadWishlist();
     }
 
     loadWishlist() {
-        // Mock data - trong thực tế sẽ gọi API
-        this.wishlistItems = [
-            {
-                id: '1',
-                productId: '1',
-                name: 'Vòng tay ngọc trai Corrine - vàng mờ',
-                price: 990000,
-                originalPrice: 1200000,
-                discount: 18,
-                image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=300&h=300&fit=crop&crop=center',
-                category: 'bracelets',
-                description: 'Vòng tay thanh lịch với ngọc trai tự nhiên và vàng mờ sang trọng',
-                inStock: true,
-                stockQuantity: 5,
-                addedDate: '2024-01-15',
-                size: 'M',
-                color: 'Vàng mờ'
-            },
-            {
-                id: '2',
-                productId: '4',
-                name: 'Bông tai hoa pha lê Felicity - vàng hồng',
-                price: 1050000,
-                image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=300&h=300&fit=crop&crop=center',
-                category: 'earrings',
-                description: 'Bông tai với thiết kế hoa tinh tế và pha lê Swarovski',
-                inStock: true,
-                stockQuantity: 3,
-                addedDate: '2024-01-18',
-                size: 'R',
-                color: 'Vàng hồng'
-            },
-            {
-                id: '3',
-                productId: '7',
-                name: 'Dây chuyền hoa pha lê Felicity - vàng hồng',
-                price: 1200000,
-                originalPrice: 1500000,
-                discount: 20,
-                image: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=300&h=300&fit=crop&crop=center',
-                category: 'necklaces',
-                description: 'Dây chuyền với thiết kế hoa và pha lê, tạo vẻ đẹp quyến rũ',
-                inStock: false,
-                stockQuantity: 0,
-                addedDate: '2024-01-20',
-                size: 'L',
-                color: 'Vàng hồng'
-            },
-            {
-                id: '4',
-                productId: '9',
-                name: 'Vòng tay charm hoa hồng - vàng hồng',
-                price: 750000,
-                image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=300&h=300&fit=crop&crop=center',
-                category: 'bracelets',
-                description: 'Vòng tay với charm hoa hồng tinh tế, phù hợp cho mọi dịp',
-                inStock: true,
-                stockQuantity: 8,
-                addedDate: '2024-01-22',
-                size: 'M',
-                color: 'Vàng hồng'
-            }
-        ];
+  this.wishlistService.getWishlist().subscribe({
+    next: (items: WishlistItem[]) => {
+      this.wishlistItems = items;   // service trả sẵn ViewModel
+    },
+    error: (err: unknown) => {
+      console.error('Lỗi khi tải wishlist:', err);
+      this.wishlistItems = [];
     }
+  });
+}
+
+
+    // Trong file wishlist.ts
+
+removeFromWishlist(productId: string) { // <-- Thay itemId thành productId
+    this.wishlistService.removeFromWishlist(productId).subscribe({
+        next: (response) => {
+            if (response.success) {
+                // Xóa thành công trên server, bây giờ cập nhật giao diện
+                this.wishlistItems = this.wishlistItems.filter(item => item.productId !== productId);
+                this.selectedItems = this.selectedItems.filter(id => {
+                    const item = this.wishlistItems.find(w => w.id === id);
+                    return item ? item.productId !== productId : false;
+                });
+                this.updateAllSelected();
+                console.log('Đã xóa thành công sản phẩm khỏi wishlist!');
+            }
+        },
+        error: (err) => {
+            console.error('Lỗi khi xóa sản phẩm khỏi wishlist:', err);
+            alert('Đã có lỗi xảy ra, vui lòng thử lại.');
+        }
+    });
+}
 
     toggleSelectAll() {
         this.allSelected = !this.allSelected;
@@ -164,11 +137,6 @@ export class Wishlist implements OnInit {
         this.allSelected = this.selectedItems.length === this.wishlistItems.length;
     }
 
-    removeFromWishlist(itemId: string) {
-        this.wishlistItems = this.wishlistItems.filter(item => item.id !== itemId);
-        this.selectedItems = this.selectedItems.filter(id => id !== itemId);
-        this.updateAllSelected();
-    }
 
     removeSelectedItems() {
         this.wishlistItems = this.wishlistItems.filter(item => !this.selectedItems.includes(item.id));

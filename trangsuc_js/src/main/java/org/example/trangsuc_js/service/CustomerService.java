@@ -18,4 +18,7 @@ public interface CustomerService {
     AddressDto updateAddress(Long id, AddressDto dto);
     void deleteAddress(Long id);
     AddressDto setDefaultAddress(Long id);
+
+    // User stats
+    UserStatsDto getUserStats();
 }

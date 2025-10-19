@@ -10,6 +10,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 @Getter @Setter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -23,6 +25,7 @@ public class ProductDto {
     private BigDecimal originalPrice;
     private BigDecimal salePrice;
     private BigDecimal currentPrice;
+    @JsonProperty("stockQuantity")
     private Integer stock;
     private Integer minStock;
     private Integer maxStock;
