@@ -40,11 +40,11 @@
                                     {{ getInitials() }}
                                 </div>
                                 <button mat-button class="upload-btn"
-                                    (click)="document.getElementById('avatar-input')?.click()">
+                                    (click)="avatarInput.click()">
                                     <mat-icon>camera_alt</mat-icon>
                                     Đổi ảnh đại diện
                                 </button>
-                                <input type="file" id="avatar-input" accept="image/*" (change)="uploadAvatar($event)"
+                                <input #avatarInput type="file" id="avatar-input" accept="image/*" (change)="uploadAvatar($event)"
                                     style="display: none;">
                             </div>
                             <div class="user-stats">

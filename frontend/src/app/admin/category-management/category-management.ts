@@ -24,6 +24,7 @@ interface CategoryForm {
     imageUrl: string;
     isActive: boolean;
     sortOrder: number;
+    icon?: string;
 }
 
 @Component({

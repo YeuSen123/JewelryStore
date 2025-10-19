@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -60,6 +60,7 @@ export class Home implements OnInit, OnDestroy {
   totalProducts: number = 0;
   isLoading: boolean = true;
   error: string | null = null;
+  showBackToTopButton: boolean = false; // Biến mới
 
   categories: Category[] = [];
   isLoadingCategories: boolean = true;
@@ -70,7 +71,18 @@ export class Home implements OnInit, OnDestroy {
   ];
 
   products: Product[] = [];
-
+  @HostListener('window:scroll', [])
+  onWindowScroll() {
+    if (window.pageYOffset > 300) { // Hiện nút khi cuộn xuống 300px
+      this.showBackToTopButton = true;
+    } else {
+      this.showBackToTopButton = false;
+    }
+  }
+  // Thêm hàm để cuộn lên đầu trang
+  scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
   // Search properties
   searchKeyword: string = '';
   isSearching: boolean = false;
@@ -255,23 +267,36 @@ export class Home implements OnInit, OnDestroy {
     this.categoryService.getAllCategories().subscribe({
       next: (response) => {
         if (response.success) {
-          // Thêm "Tất cả" vào đầu danh sách
-          this.categories = [
-            { id: 0, name: 'Tất cả', slug: 'all', isActive: true },
-            ...response.data.filter(cat => cat.isActive)
-          ];
+          // Thêm "Tất cả" và icon cho nó
+          const allCategory: Category = { 
+            id: 0, 
+            name: 'Tất cả', 
+            slug: 'all', 
+            isActive: true, 
+            icon: 'assets/images/jewelry.png' // <-- Icon cho mục "Tất cả"
+          };
+
+          // Dùng .map() để thêm icon cho các category từ API
+          const categoriesFromApi = response.data
+            .filter(cat => cat.isActive)
+            .map(cat => ({
+              ...cat,
+              icon: `assets/icons/${cat.slug}.svg` // <-- Tự động tạo đường dẫn icon
+            }));
+          
+          this.categories = [allCategory, ...categoriesFromApi];
         }
         this.isLoadingCategories = false;
       },
       error: (error) => {
         console.error('Error loading categories:', error);
-        // Fallback to default categories if API fails
+        // Cập nhật dữ liệu fallback để bao gồm cả icon
         this.categories = [
-          { id: 0, name: 'Tất cả', slug: 'all', isActive: true },
-          { id: 1, name: 'Nhẫn', slug: 'rings', isActive: true },
-          { id: 2, name: 'Bông tai', slug: 'earrings', isActive: true },
-          { id: 3, name: 'Vòng tay', slug: 'bracelets', isActive: true },
-          { id: 4, name: 'Dây chuyền', slug: 'necklaces', isActive: true }
+          { id: 0, name: 'Tất cả', slug: 'all', isActive: true, icon: 'assets/images/jewelry.png' },
+          { id: 1, name: 'Nhẫn', slug: 'rings', isActive: true, icon: 'assets/images/icon-nhan.png' },
+          { id: 2, name: 'Bông tai', slug: 'earrings', isActive: true, icon: 'assets/images/icon-khuyentai.png' },
+          { id: 3, name: 'Vòng tay', slug: 'bracelets', isActive: true, icon: 'assets/images/icon-vongtay.png' },
+          { id: 4, name: 'Dây chuyền', slug: 'necklaces', isActive: true, icon: 'assets/images/icon-daychuyen.png' }
         ];
         this.isLoadingCategories = false;
       }
@@ -280,8 +305,10 @@ export class Home implements OnInit, OnDestroy {
 
   selectCategory(categoryId: string | number) {
     this.selectedCategory = categoryId.toString();
+    this.isSearchMode = false; // Reset chế độ tìm kiếm khi chọn category
+    this.searchKeyword = '';
     this.currentPage = 0;
-    this.loadProducts();
+    this.loadProducts(); // Tải lại sản phẩm theo category mới
   }
 
   setViewMode(mode: number) {

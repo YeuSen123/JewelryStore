@@ -38,6 +38,7 @@ export interface Product {
   salePrice?: number;
   currentPrice?: number;
   stock: number;
+  stockQuantity?: number; // <-- Thêm dòng này
   minStock?: number;
   maxStock?: number;
   sku?: string;

@@ -11,6 +11,7 @@ export interface Category {
   imageUrl?: string;
   isActive: boolean;
   sortOrder?: number;
+  icon?: string;
 }
 
 export interface CategoryResponse {

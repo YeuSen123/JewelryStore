@@ -42,6 +42,7 @@ export interface UpdateProfileRequest {
 export interface ChangePasswordRequest {
   currentPassword: string;
   newPassword: string;
+  confirmPassword: string;
 }
 
 export interface UserStats {
@@ -85,8 +86,9 @@ export class CustomerProfileService {
    */
   uploadAvatar(file: File): Observable<any> {
     const formData = new FormData();
-    formData.append('avatar', file);
-    return this.http.post(`${this.apiUrl}/upload-avatar`, formData);
+    // Backend expects parameter name 'file'
+    formData.append('file', file);
+    return this.http.post(`${this.apiUrl}/avatar`, formData);
   }
 
   /**

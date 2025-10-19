@@ -69,8 +69,7 @@ export class Profile implements OnInit {
     isLoading = false;
     error: string | null = null;
 
-    // Expose document to template
-    document = document;
+    // Removed direct document reference to avoid SSR errors
 
     // Breadcrumb items
     breadcrumbItems: BreadcrumbItem[] = [
@@ -430,7 +429,8 @@ export class Profile implements OnInit {
 
         const passwordData: ChangePasswordRequest = {
             currentPassword: this.passwordForm.currentPassword,
-            newPassword: this.passwordForm.newPassword
+            newPassword: this.passwordForm.newPassword,
+            confirmPassword: this.passwordForm.confirmPassword
         };
 
         console.log('Changing password...');
